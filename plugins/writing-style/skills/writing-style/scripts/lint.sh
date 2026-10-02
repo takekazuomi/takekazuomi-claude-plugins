@@ -6,10 +6,11 @@
 #
 # 仕様:
 #   - コードブロック（``` で囲まれた範囲）とインラインコード（`...`）は検査対象から外す
-#   - <!-- lint-off --> から <!-- lint-on --> までの範囲も外す。
+#   - 単独の行に書いた <!-- lint-off --> から <!-- lint-on --> までの範囲も外す。
+#     インラインコードなど、行の一部に現れたマーカーは境界として扱わない。
 #     禁止語そのものを列挙している箇所（このスキル自身の説明など）で使う
 #   - 行番号は元ファイルのものを保つ
-#   - ERROR は落とすべきもの、WARN は誤検出があり得るので目視確認するもの
+#   - ERROR は直すべきもの、WARN は誤検出があり得るので目視確認するもの
 #   - TODO(...) の残存は数えるだけで、失敗にはしない
 #   - 文字数を数える処理は awk ではなく bash で行う。awk 実装によってはマルチバイトを
 #     文字単位で扱えず、日本語で誤動作するため
@@ -67,8 +68,8 @@ setup_locale() {
 # コードブロック・インラインコード・除外区間を空にする。行数は変えない
 strip_code() {
     awk '
-        /<!--[[:space:]]*lint-off[[:space:]]*-->/ { inskip = 1; print ""; next }
-        /<!--[[:space:]]*lint-on[[:space:]]*-->/  { inskip = 0; print ""; next }
+        /^[[:space:]]*<!--[[:space:]]*lint-off[[:space:]]*-->[[:space:]]*$/ { inskip = 1; print ""; next }
+        /^[[:space:]]*<!--[[:space:]]*lint-on[[:space:]]*-->[[:space:]]*$/  { inskip = 0; print ""; next }
         inskip { print ""; next }
         /^[[:space:]]*```/ { infence = !infence; print ""; next }
         infence            { print ""; next }
@@ -192,7 +193,7 @@ main() {
     strip_code < "${src}" > "${stripped}"
     : > "${findings}"
 
-    # --- ERROR: 落とすべき型 ---
+    # --- ERROR: 直すべき型 ---
     scan ERROR "ダッシュ記法" \
         '—|–' "${stripped}" "${findings}"
     scan ERROR "根拠のない強調語" \
@@ -214,6 +215,11 @@ main() {
     scan WARN "空語" \
         'することが可能|を行うことができ|といったことが|という点において' \
         "${stripped}" "${findings}"
+    # 2026年の技術文書で増えた比喩動詞。語幹だけで拾うため「薬が効く」なども拾う。
+    # 直截な言い換えがあるかは機械で判定できないので WARN にする
+    scan WARN "比喩動詞" \
+        '効[くかきいけ]|静かに(壊|失敗|落ち|消え|止ま|ずれ)|黙って|に倒[すしさせ]|潰[すしさせ]|踏み込|逃が[すしさ]|た瞬間' \
+        "${stripped}" "${findings}"
     # 箇条書きの行末に句読点を付けない規定は formal にしかないため WARN にする
     scan WARN "箇条書きの行末の句読点" \
         '^[[:space:]]*([-*+]|[0-9]+\.)[[:space:]].*[。、]$' "${stripped}" "${findings}"
@@ -230,7 +236,7 @@ main() {
     fi
 
     echo "=== 集計 ==="
-    echo "  ERROR: ${errors} 件（落とす）"
+    echo "  ERROR: ${errors} 件（直す）"
     echo "  WARN : ${warnings} 件（目視確認）"
     echo "  TODO : ${todo_count} 件（未確認箇所。残っていてよい）"
     echo ""

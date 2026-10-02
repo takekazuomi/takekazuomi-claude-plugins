@@ -37,7 +37,7 @@ readonly TEXTLINT_MAJOR="15"
 
 # textlint の実体を探す。プロジェクトローカルを優先する。
 # textlint は node スクリプトなので、node が無ければ実体があっても動かない。
-# 実際に --version を走らせて、起動できるものだけを採用する
+# 実際に --version を実行して、起動できるものだけを採用する
 runnable() {
     [ -x "$1" ] && "$1" --version >/dev/null 2>&1
 }
