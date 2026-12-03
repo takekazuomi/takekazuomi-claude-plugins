@@ -141,7 +141,7 @@ yomiyasu の `SKILL.md` に出た ERROR 2件は、禁止表現を例として引
 
 <!-- lint-off -->
 
-記事が既存スキルに向けた指摘は、writing-style 自身にも当てはまる。writing-style の文書には「走らせる」（[SKILL.md](../plugins/writing-style/skills/writing-style/SKILL.md) に4箇所）、「脚注＝検算用の足場」「脚注を渡す設計」（[casual.md](../plugins/writing-style/skills/writing-style/styles/casual.md) 121行目）がある。yomiyasu の lint はこれらを検出しない。目視で確認した。
+記事が既存スキルに向けた指摘は、writing-style 自身にも当てはまる。比較した時点（`7201966`）の writing-style の文書には「走らせる」（[SKILL.md](https://github.com/takekazuomi/takekazuomi-claude-plugins/blob/7201966/plugins/writing-style/skills/writing-style/SKILL.md) に4箇所）、「脚注＝検算用の足場」「脚注を渡す設計」（[casual.md](https://github.com/takekazuomi/takekazuomi-claude-plugins/blob/7201966/plugins/writing-style/skills/writing-style/styles/casual.md?plain=1#L121) 121行目）があった。yomiyasu の lint はこれらを検出しない。目視で確認した。改修は「比較後の改修」の節を参照。
 
 <!-- lint-on -->
 
@@ -198,6 +198,15 @@ yomiyasu の `SKILL.md` に出た ERROR 2件は、禁止表現を例として引
 
 - lint の点数化。記事自身が、指標に合わせて文を切り刻む弊害（グッドハートの法則）を指摘している
 - 和欧文間の半角空白の削除。本リポジトリの文書は空白を入れて書いている
+
+## 比較後の改修（2026-10-02）
+
+ここまでの記述は、比較した時点の記録として残す。比較のあと、次の2点を writing-style に反映した（[差分](https://github.com/takekazuomi/takekazuomi-claude-plugins/commit/f825cd1d7624121e2ba52d183fcad3a618fddb00)）。
+
+- 比喩動詞の検出を `lint.sh` の WARN に追加。語幹で検出し、「溶かす」は除外した。新規性の2点目に対応
+- writing-style 自身の比喩（「走らせる」「足場」「渡す」「落とす」「拾う」「返す」など）を直截な表現に置き換えた。示唆の表の2行目に対応
+
+同じコミットで、インラインコード中の除外マーカーを除外の開始と扱っていた `lint.sh` の不具合も直した。意味保持の4点と含みの取り込みは、まだ行っていない。
 
 ## 数値の出どころ
 
