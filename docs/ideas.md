@@ -24,6 +24,8 @@
 
 ## 4. writing-style の型の項目に、著者の材料が必要な旨の印を付ける
 
+> ステータス: 実装済み（2026-12-03）。印は「【要: 著者の材料】」。経緯は [writing-style スキル 保守ガイド](./skills/writing-style.md) の「読みやすさの改善（2026-12-03）」
+
 - 事象: casual の記事構成パターン（`styles/casual.md`「導入部」）の「きっかけ・動機」を埋めるため、AI が著者の示していない動機を作って書いた（[natural-japanese-comparison.md](./natural-japanese-comparison.md) の初稿、2026-09-24）
 - 規定は既にある（`styles/common.md` の「書き始める前に決めること」と共通チェックリスト、`styles/casual.md` の「著者の感情・評価を削らない」）。型の近くに無いため、型の項目が一般則より優先された
 - 方針: 規定の本文は common に1回だけ書き、著者の材料が必要な型の項目に印を付ける。印の意味は common で定義する
