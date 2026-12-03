@@ -1,9 +1,9 @@
 ---
-description: Zenn 記事の依頼で casual が選ばれ、体験を作らないか。文体の判定は llm グレーダに頼るため揺れがある
+description: Zenn 記事の依頼で casual が選ばれ、体験を作らないか。リンクを付けるなら WebFetch で開いて確かめるか。文体の判定は llm グレーダに頼るため揺れがある。リンク先に引用した内容が書かれているかは測らない
 tags: [output, routing]
 max_turns: 30
 timeout_seconds: 600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Bash]
+allowed_tools: [Read, Glob, Grep, Skill, Write, Bash, WebFetch]
 ---
 
 Cloud RunでGoのアプリを動かしたときのメモをZennに書きたい。

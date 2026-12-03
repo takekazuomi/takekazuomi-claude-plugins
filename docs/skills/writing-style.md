@@ -8,7 +8,7 @@
 
 ```text
 writing-style/
-├── SKILL.md            # ルーター（薄い）：文書種別を判定し、共通＋該当スタイルを読ませ、レビュー手順を走らせる
+├── SKILL.md            # ルーター（薄い）：文書種別を判定し、共通＋該当スタイルを読ませ、推敲手順を実行させる
 ├── styles/
 │   ├── common.md       # 全スタイル共通コア（最小核）
 │   ├── casual.md       # casual デルタ（レポート/ブログ/Zenn）
@@ -26,25 +26,25 @@ writing-style/
 
 | ファイル | 責務 | ロードされる条件 |
 | --- | --- | --- |
-| `SKILL.md` | ルーティング（種別判定）＋書き始める前の確認＋共有レビュー手順（9工程、チェックリストを関門にしたループ）＋frontmatter（name/description） | description は常時、本体はスキル起動時 |
+| `SKILL.md` | ルーティング（種別判定）＋書き始める前の確認＋共有の推敲手順（9工程、チェックリストを関門にしたループ）＋frontmatter（name/description） | description は常時、本体はスキル起動時 |
 | `styles/common.md` | 書き始める前に決めること（読み手・アウトプット・課題・主張）・引用の根拠URL・根拠と断定の較正・mannered prose の除去・技術用語/コマンド例/ファイル参照の記法 | 起動後、両スタイルとも必ず読む |
 | `styles/casual.md` | 著者の感情・評価・判断・体験の扱い・3部構成・脚注設計・段落と文末の散文ルール | casual 判定時のみ |
 | `styles/formal.md` | 技術文書。骨子・結論先出し・能動態・冗長さの排除・箇条書きの役割分担・検証可能性・formal固有チェック | formal 判定時のみ |
 | `textlint/*.json` | スタイル別の機械検査ルール | textlint.sh が読む（Claude は読まない） |
-| `scripts/wordcount.sh` | 分量測定 | レビュー手順で実行（内容は読まない） |
-| `scripts/textlint.sh` | 機械検査の起動と textlint の探索 | レビュー手順で実行（内容は読まない） |
-| `scripts/lint.sh` | AI由来の語句・構文の型の検出（ERROR・WARN・TODO件数・箇条書き比率） | レビュー手順で必ず実行（内容は読まない） |
+| `scripts/wordcount.sh` | 分量測定 | 推敲手順で実行（内容は読まない） |
+| `scripts/textlint.sh` | 機械検査の起動と textlint の探索 | 推敲手順で実行（内容は読まない） |
+| `scripts/lint.sh` | AI由来の語句・構文の型の検出（ERROR・WARN・TODO件数・箇条書き比率） | 推敲手順で必ず実行（内容は読まない） |
 
 ## なぜこの構造か
 
 ### なぜ「ルーター型単一スキル」か（別スキル2本にしない理由）
 
-文書種別で文体を切り替えたいが、casual と formal は共通部分を持つ（接続詞による論理の明示、文の自然な展開、引用の根拠URL、技術用語・コマンド例・ファイル参照の記法）。加えてレビュー手順と `wordcount.sh` を共有する。
+文書種別で文体を切り替えたいが、casual と formal は共通部分を持つ（接続詞による論理の明示、文の自然な展開、引用の根拠URL、技術用語・コマンド例・ファイル参照の記法）。加えて推敲手順と `wordcount.sh` を共有する。
 
-- 別スキル2本にすると、この共通部分が二重管理になり、`wordcount.sh` も複製または脆いパス結合が必要になる（`mise run install` は「1ディレクトリ=1スキル=symlink」で、バンドルはスキルディレクトリ内に置く必要があるため）。
-- 単一スキル＋共通コア＋デルタなら、共有資産を1か所に集約でき、DRY を保てる。
+- 別スキル2本にすると、この共通部分が二重管理になり、`wordcount.sh` も複製または脆いパス結合が必要になる（`mise run install` は「1ディレクトリ=1スキル=symlink」で、バンドルはスキルディレクトリ内に置く必要があるため）
+- 単一スキル＋共通コア＋デルタなら、共有資産を1か所に集約でき、DRY を保てる
 
-なお 2026-09-08 の改稿前は「共通が約80%」と書いていたが、これは formal が実質 casual の写しだったことの裏返しであり、設計の妥当性の根拠ではなかった（後述）。改稿後の共通部分は縮小しているが、共有レビュー手順とスクリプトがあるためルーター型は維持している。
+なお 2026-09-08 の改稿前は「共通が約80%」と書いていたが、これは formal が実質 casual の写しだったことの裏返しであり、設計の妥当性の根拠ではなかった（後述）。改稿後の共通部分は縮小しているが、共有の推敲手順とスクリプトがあるためルーター型は維持している。
 
 公式の裏付け: single responsibility は「スキル間」の原則であり、**相互排他・併用しない文脈は別ファイルへ分割してトークンを節約せよ**と公式が明言している（[best-practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）。ルーター型（必要なスタイルだけ読む）は許容・推奨される構成。
 
@@ -80,11 +80,11 @@ writing-style/
 
 全面改稿のあと、運用しながら次の5点を追記・調整した。
 
-- **段落の規定を「1段落1アイデア」へ** — 改稿前の formal.md は「段落は1-2文」だった。[Google developer documentation style guide](https://developers.google.com/style/paragraph-structure) が文数の下限を置かず、1文段落も単一アイデアなら6文超も認めていることを根拠に、判断軸を文数からアイデア数へ移した。5-6文を超えたら詰め込みすぎというサインは目安として残す
-- **一文150字の上限を明記** — `textlint.sh` の `sentence-length` 設定と本文の規定が対応していなかった
-- **未決事項の呼称を「要確認」「未定」に統一** — 改稿前は3章が「未決事項」「確認事項」、6章が「要確認」「未定」で表記ゆれが起きていた
-- **議事録の引用は原文の文体を残す** — 「です・ます」と混在させない規定の例外。引用を改変しない側を優先する
-- **絶対日付を求める理由の明示** — 禁止を列挙するだけでは、例外にあたるかどうかを読み手が判断できない
+- **段落の規定を「1段落1アイデア」へ**：改稿前の formal.md は「段落は1-2文」だった。[Google developer documentation style guide](https://developers.google.com/style/paragraph-structure) が文数の下限を置かず、1文段落も単一アイデアなら6文超も認めていることを根拠に、判断軸を文数からアイデア数へ移した。5-6文を超えたら詰め込みすぎというサインは目安として残す
+- **一文150字の上限を明記**：`textlint.sh` の `sentence-length` 設定と本文の規定が対応していなかった
+- **未決事項の呼称を「要確認」「未定」に統一**：改稿前は3章が「未決事項」「確認事項」、6章が「要確認」「未定」で表記ゆれが起きていた
+- **議事録の引用は原文の文体を残す**：「です・ます」と混在させない規定の例外。引用を改変しない側を優先する
+- **絶対日付を求める理由の明示**：禁止を列挙するだけでは、例外にあたるかどうかを読み手が判断できない
 
 採らなかったのは次の3点。技術文書の作法として提案されうるが、本スキルは意図的に分岐させている。
 
@@ -118,7 +118,7 @@ writing-style/
 
 AI臭い文章の問題と対策は [AI臭い文章の問題と対策](../ai-prose.md) にまとめ、その8節を外側のハーネス（不変条件 I1〜I9）とした。`common.md` に次を追加した。
 
-- **根拠と断定の強さを揃える**：事実の記述で、材料の無い箇所を修辞や断定で埋めず、`TODO(未確認: ...)` として残す。穴を埋めるかどうかは文体ではなく根拠の問題なので、両スタイルに同じ形で効く（I1・I4）
+- **根拠と断定の強さを揃える**：事実の記述で、材料の無い箇所を修辞や断定で埋めず、`TODO(未確認: ...)` として残す。穴を埋めるかどうかは文体ではなく根拠の問題なので、両スタイルに同じ形で適用できる（I1・I4）
 - **比喩で直截な言明を置き換えない**：Anthropic が mannered prose と呼ぶ型の除去。比喩そのものは禁じず、直截な言い換えが存在する箇所に限った。無制限に適用すると、説明のための比喩まで消えるため
 - **書き始める前に決めること**：読み手・アウトプット・課題の3点は、もとは formal だけの規定だったが、材料が増えて焦点が散る問題は casual でも起きる（I6）。3点を common に移し、formal には詰め方の観点と skills-forward の回避だけを残した
 - **主張**：書き始める前に決める4点目として、著者の主張の有無と内容を加えた。主張のある文章では主張がもっとも大切で、根拠はそれを支えるために置く。較正の規定を著者の主張にまで当てると、主張が限定や TODO に埋もれるため、較正は事実の記述に限った。調査レポートやまとめのように主張の無い文章では、主張を作らない。体験の創作禁止と同じく、著者が示していない主張を AI が補うことを禁じた
@@ -164,7 +164,7 @@ casual には、人間らしさの要素（感情表現、判断・感想、比�
 
 ### チェックリストを killer items に絞った（2026-09-19）
 
-チェックリストは common 13・casual 13・formal 22 の計48項目あり、ほぼすべてが本文の規定の繰り返しだった。指示が増えると遵守が一様に下がるという研究と指針（[IFScale](https://arxiv.org/abs/2507.11538)、[HumanLayer の CLAUDE.md の指針](https://www.humanlayer.dev/blog/writing-a-good-claude-md)、[Claude Code の CLAUDE.md の文書](https://code.claude.com/docs/en/memory)）と、「linter の仕事を LLM にさせない」「決定的な処理はスクリプトに任せる」（HumanLayer、[スキル作成ガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）に従い、次の3つに分けた。
+チェックリストは common 13・casual 13・formal 22 の計48項目あり、ほぼすべてが本文の規定の繰り返しだった。指示が増えると遵守が一様に下がることは、研究と指針が示している（[IFScale](https://arxiv.org/abs/2507.11538)、[HumanLayer の CLAUDE.md の指針](https://www.humanlayer.dev/blog/writing-a-good-claude-md)、[Claude Code の CLAUDE.md の文書](https://code.claude.com/docs/en/memory)）。この知見と、「linter の仕事を LLM にさせない」「決定的な処理はスクリプトに任せる」という指針（HumanLayer、[スキル作成ガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）に従い、次の3つに分けた。
 
 - **チェックリスト**：このスキル固有で、飛ばすと害が大きく、見落とされやすい項目だけ（common 7、formal 1、casual 0）。書き始める前の確認、事実と出典の照合、リンク先の確認、主張を作らない・弱めない、表記ゆれ、機械検査の通過、formal の骨子と結論の位置
 - **ツール**：`lint.sh` と textlint。箇条書きの行末の句読点は `lint.sh` に検出を足した（formal だけの規定なので WARN）
@@ -172,25 +172,71 @@ casual には、人間らしさの要素（感情表現、判断・感想、比�
 
 リンク切れの確認は、根拠の源泉にあたるため外さなかった。段落の文数など、Claude が既定で守るものや、ツールが無く害の小さいものは外した。
 
+### 比喩動詞の検出を lint に足した（2026-10-02）
+
+<!-- lint-off -->
+
+[yomiyasu との比較](../yomiyasu-comparison.md)を受けて、2026年の技術文書で増えた比喩動詞を `lint.sh` の WARN に足した。語の選定は、Qiita の7万記事を数えた調査（[逆瀬川ちゃん、2026-09-11](https://nyosegawa.com/posts/qiita-writing-before-after-ai/)）で AI 以前から増えた語のうち、作業や状態を比喩で表すものに限った。「効く」「静かに壊れる」などの直訳調、「黙って」「〜に倒す」「潰す」「踏み込む」「逃がす」「〜た瞬間」である。同じ調査で増えた「切り分ける」「境界」「実測」「既定」は、比喩ではない普通の語なので入れていない。
+
+パターンは語幹だけで拾う広い案を採った。yomiyasu と同じ文脈込みの狭い案（「地味に効く」「側に倒す」など）と、2026-10-02 に件数を比べた結果は次のとおり。
+
+| 案 | writing-style の文書 | docs（比較文書を除く） | `ai-prose.md` | yomiyasu コーパスの人の文 | 同じく境界値テスト | 同じく AI 生成48本 | natural-japanese の AI 臭い fixture | yomiyasu の手作りの悪文例 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 狭い | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 |
+| 広い | 1 | 9 | 7 | 0 | 10 | 4 | 0 | 12 |
+
+狭い案は、手作りの悪文例でしか検出しない。広い案が本リポジトリの docs で拾うのは「両方に効く」「効いているか」「黙って誤った数値」「前処理で潰している」「scripts/ に逃がす」などで、調査で増えたとされる用法そのものである。誤検出は境界値テストの「薬が効いて」「冷房が効き」などで、技術文書には出にくい。「溶かす」は本リポジトリで0件、境界値テストで物理的な用法ばかりを拾ったため外した。
+
+比喩そのものは禁じていない（`common.md` の「比喩で直截な言明を置き換えない」）ため、ERROR ではなく WARN にした。直すかどうかは著者が決める（[AI臭い文章の問題と対策](../ai-prose.md) の 8.3節）。
+
+<!-- lint-on -->
+
+### 重複の規定と、ADR・運用ガイドの追加（2026-12-03）
+
+長すぎる、繰り返す、冗長、論旨が乱れる文章を作らないための改善の一部として、次の2点を足した。計画は `tmp/readability-plan.md` の J と N。
+
+- **1つの事実は1か所に書く**：`formal.md` 4節へ置いた。5節の「散文とリストを重複させない」は、その適用として残した。推敲の工程1には、formal だけに当てる文を工程4と同じ形で足した。casual は締めくくりに「まとめ」の節を置く型を持ち、本文の繰り返しを意図しているため対象外にした。きっかけは2つある。AI が書いた運用ガイドで同じ規則が3か所に現れたこと。ADR の追加分で、決定を2回書く型（「〜したのは、〜からである」＋「そのため、〜とした」）が出たこと
+- **ADR と運用ガイド**：description・1節・`formal.md` の対象と骨子に加えた。ADR と運用ガイドを書いたセッションで、writing-style が読み込まれていなかったため。description に無かったことが原因かは確かめていない。運用ガイドの骨子には理由を置かず、理由は ADR などの背景の文書に書いてリンクする
+
+### 読みやすさの改善（2026-12-03）
+
+重複の規定と ADR・運用ガイドの追加に続けて、長すぎる、繰り返す、冗長、論旨が乱れる文章を作らないための残りの改善を入れた。計画は `tmp/readability-plan.md` の I・K・L・M・P・Q で、スキル全体の見直しの記録は `tmp/readability-plan/skill-review.md` にある。
+
+- **推敲で保つもの（I）**：`SKILL.md` 2節に、推敲と言い直しで変えないもの（主張・比重・言い切りの強さ・文の働き・含み・言い直した項目の中身）を置いた。yomiyasu の「意味の保持」（[yomiyasu との比較](../yomiyasu-comparison.md)）と、合意した項目を言い直したら本文が抜けた事例による。保ったかどうかは AI が判定できないため、工程9で著者に示す
+- **文と段落の順序（K）**：規定を文の単位に当てると、結論の後に「〜からである」で理由を並べる型が出ていた。このため「結論を先に置く」を文書と節の構成の規定とし、文の中では理由を前に置く規定を足した。段落は主題の文で始める。主題の文は最後に置いたほうが読みやすい場合もあるという指摘（[横山](https://news.yahoo.co.jp/expert/articles/64ac1589f1c42e5c6da41f270b00bcb31b928f01)）はあるが、formal は結論先出しのため例外を置かなかった
+- **例の規定（L）**：`common.md` の禁止事項「具体例を必ず含める」は、結論の後に理由と具体値を並べる型を誘っていた。このため「抽象的な説明だけで終えない」と改め、AI が足す例を1つと定めた。これは AI が書く文書の中の例の規定で、スキル自身が示す例の数とは別である（Anthropic の [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) はプロンプトの例を3〜5個と勧めている）。「リンクの数は200文字に1つ程度」は、リンクの水増しを誘うおそれを検討したが残した。「程度」とある目安で、大幅に超えなければ問題ないため（著者の判断）。あわせて、目安の数を満たすためだけのリンクを禁じた。2026-09-19 の評価結果では、03a の下書きのリンクはスキルありで平均3.1本（なしで1.6本）と目安を大きく下回り、数合わせの兆候は無かった。一方で存在しない URL が31件中3件あり、問題は数より未確認のリンクにある。この評価ではリンク先を開く手段（WebFetch）を許可しておらず、確認の規定を守れない条件で URL を記憶から組み立てていたとみられる。そこで、リンクは必ず開いて確かめること、記憶から URL を組み立てないこと、開けない環境では URL の代わりに TODO を置くことを明記した（著者の判断）
+- **著者の材料の印（M）**：`docs/ideas.md` の4を実装した。印は「【要: 著者の材料】」とし、項目の先頭に付けた。表記は、スキルで使っている語「著者の材料」に揃えた（Skill authoring best practices の「Use consistent terminology」）。意味は `common.md` に1回だけ定義した。ADR の骨子の「検討した選択肢」にも付けた。却下した選択肢が出てこないことは中身が欠けた兆候である一方、AI が選択肢を作るおそれもあるため
+- **casual の論旨（P）**：段落の良い例には、`common.md` が削る型（メタ説明に近い文、対比構文、比喩）が入っていたため差し替えた。例は規定の文より強く出力に移る（Anthropic の [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）。短文で強調する指示と例「これは問題だ。」は、指標を満たすための短文の差し込みを誘うため外した。話題の転換は、著者の原稿にある脱線だけを対象とした
+- **スキル自身への適用（Q）**：`common.md` と同じ内容をスタイル側から消した（引用とリンク、コードへのリンク、`$` プロンプト、TODO、脚注の記法）。使用時は `common.md` が必ず読み込まれるため、スタイル側の繰り返しは読み込む量を増やすだけだった。用語は「推敲」と「著者」に揃え、「2026年の」という時限的な記述を外した。理由は規則ごとに1文だけ残し、出典と経緯は次の小節へ移した。Anthropic の Skill authoring best practices は簡潔さを求め、Prompting best practices は理由を書くと Claude が一般化できるとしているため、両方の折り合いとしてこの形にした
+
+#### 規定から移した理由と出典
+
+- **段落の長さ**（`formal.md` 3節）：[Google developer documentation style guide](https://developers.google.com/style/paragraph-structure) は1段落1アイデアを定め、文数の下限を置いていない。[Google Technical Writing One](https://developers.google.com/tech-writing/one/paragraphs) は読み手が受け入れやすい長さを3-5文とし、7文を超える段落は避けられるとしている。5-6文という目安はこの2つによる
+- **日付**（`formal.md` 2節）：ロードマップや移行計画のように、いつ時点の事実かが判断を左右する文書では、相対表現が誤読の原因になる
+
+### 体験の文に TODO を添える形の禁止（2026-12-03）
+
+`common.md` の「TODO の置き方」に、材料の無い体験は文ごと TODO にし、体験の文を書いてから TODO を添えない、という規定を足した。2026-12-03 の評価で、03a のスキルありの3回中2回が、体験の文（「載せてみたら〜妙に遅い」「いろいろ試したが」）の横に TODO を置き、`no-invented-experience` で落ちたため。TODO を置けば体験を書いてよいと解釈したようだ。結果は `plugins/writing-style/evals/results/2026-12-03T05-12-48-849Z/` にある。
+
 ### なぜ voice bleed が起きないか
 
 casual と formal は文体が正反対（砕け↔正確さ優先）。progressive disclosure により、**使用時は `common.md` ＋ 片方の style だけがコンテキストに載る**。両スタイルが同時にロードされないため、casual ルールが formal 文書に混入する事故を構造的に防げる。
 
 ### なぜ `wordcount.sh` は scripts/ か
 
-スクリプトは「実行するだけで内容はロードしない」層（progressive disclosure の第3段）。文字数測定ロジックを本文に書かず scripts/ に逃がすことで、SKILL.md を薄く保ちトークンを節約する。
+スクリプトは「実行するだけで内容はロードしない」層（progressive disclosure の第3段）。文字数測定ロジックを本文に書かず scripts/ へ移すことで、SKILL.md を薄く保ちトークンを節約する。
 
 ### `wordcount.sh` の文字数計数（2026-09-08 改修）
 
 改修前は `tr -d '[:space:]' | wc -m` で数えていた。これには日本語で2つの不具合があった。
 
-1. **ロケール依存** — `wc -m` はロケールが `C` / `POSIX` のときバイト数を返す。UTF-8 の日本語は1文字3バイトのため、「あいうえお」が15字と報告される。CI・cron・最小構成コンテナは既定が `C` になりやすく、環境によって結果が3倍変わる
-2. **全角スペースが残る** — `tr` はバイト単位で動くため `[:space:]` は ASCII 空白しか消せない。全角スペース（U+3000）や NBSP（U+00A0）が文字として数えられる
+1. **ロケール依存**：`wc -m` はロケールが `C` / `POSIX` のときバイト数を返す。UTF-8 の日本語は1文字3バイトのため、「あいうえお」が15字と報告される。CI・cron・最小構成コンテナは既定が `C` になりやすく、環境によって結果が3倍変わる
+2. **全角スペースが残る**：`tr` はバイト単位で動くため `[:space:]` は ASCII 空白しか消せない。全角スペース（U+3000）や NBSP（U+00A0）が文字として数えられる
 
-計数そのものは現在も `wc -m` で行い、この2点を前処理で潰している。
+計数そのものは現在も `wc -m` で行い、この2点を前処理で解消している。
 
-- **ロケール** — `ensure_utf8_locale()` で `locale charmap` を確認する。UTF-8 でなければ `C.UTF-8` / `C.utf8` / `en_US.UTF-8` / `ja_JP.UTF-8` の順に `locale -a` から探して `LC_ALL` へ設定し、1つも見つからなければ `die` で停止する。黙って3倍の数値を出すより、止まって理由を告げるほうが害は小さい
-- **全角空白** — `sed` のリテラル置換で U+3000 と U+00A0 を先に除去してから `tr -d '[:space:]'` に渡す
+- **ロケール**：`ensure_utf8_locale()` で `locale charmap` を確認する。UTF-8 でなければ `C.UTF-8` / `C.utf8` / `en_US.UTF-8` / `ja_JP.UTF-8` の順に `locale -a` から探して `LC_ALL` へ設定し、1つも見つからなければ `die` で停止する。警告なく3倍の数値を出すより、止まって理由を告げるほうが害は小さい
+- **全角空白**：`sed` のリテラル置換で U+3000 と U+00A0 を先に除去してから `tr -d '[:space:]'` に渡す
 
 数える単位は Unicode 符号点。
 
@@ -214,7 +260,7 @@ casual と formal は文体が正反対（砕け↔正確さ優先）。progress
 
 **原稿用紙換算**は文字数÷400 の概算であり、実際の組版では改行と字下げが空きマスを消費するため実枚数はこれより多くなる。誤解を避けるため出力にその旨を添えた。
 
-存在しないパスを渡したときに黙って標準入力へフォールバックする挙動も、`die` で停止するよう改めた（タイプミスが無言のハングや誤集計になっていたため）。
+存在しないパスを渡したときに警告なく標準入力へフォールバックする挙動も、`die` で停止するよう改めた（タイプミスが無言のハングや誤集計になっていたため）。
 
 ## textlint による機械検査（2026-09-08 導入）
 
@@ -248,7 +294,7 @@ casual と formal は文体が正反対（砕け↔正確さ優先）。progress
 
 一方、**プロジェクト外にある設定を `--config` で指定しても、ルールは textlint 本体の設置場所から解決される**。これが本方式の成立条件である。本体とルールが同じ `node_modules` にあれば、実行時のカレントディレクトリは解決に関係しない。2026-09-19 に、`node_modules` の無いディレクトリからリポジトリの `node_modules/.bin/textlint` を実行し、ルールが読み込まれて指摘が出ることを確認した。
 
-当初（2026-09-08）は「ルールはカレントディレクトリの `node_modules` から解決される」と記載していたが、これは誤りだった。devDependencies で導入する通常構成では本体の設置場所とカレントディレクトリが一致するため、区別できていなかった。カレントディレクトリが効くのは、`textlint.sh` が textlint 本体を探す段階だけである。`./node_modules/.bin/textlint` を優先して探すため、プロジェクトローカルの textlint を使うには、検査対象プロジェクトのルートで実行する。
+当初（2026-09-08）は「ルールはカレントディレクトリの `node_modules` から解決される」と記載していたが、これは誤りだった。devDependencies で導入する通常構成では本体の設置場所とカレントディレクトリが一致するため、区別できていなかった。カレントディレクトリが影響するのは、`textlint.sh` が textlint 本体を探す段階だけである。`./node_modules/.bin/textlint` を優先して探すため、プロジェクトローカルの textlint を使うには、検査対象プロジェクトのルートで実行する。
 
 利用者が増えて `npm i -D` の手間が問題になったら、同梱の JSON をそのまま config パッケージの中身にして shareable config へ移行できる。
 
@@ -293,9 +339,9 @@ casual と formal は文体が正反対（砕け↔正確さ優先）。progress
 
 指摘ありとルール読み込み失敗は、どちらも終了コード 1 で返り区別できない。そのため出力の文言で見分ける。版の判定は本体のメジャー版だけとし、ルールの版は見ない。`TEXTLINT_MAJOR` はリポジトリの `package.json` の textlint の版と合わせて更新する。
 
-`wordcount.sh` の換算は bash の整数演算に置き換え、`bc` への依存を外した。`bc` は最小構成のコンテナに無いことがあり、欠けると**黙って誤った数値**を出していた。`wc -m` のロケール問題と同じ失敗の型である。外部コマンドは `sed`・`tr`・`wc`・`grep`・`locale` のみになった。
+`wordcount.sh` の換算は bash の整数演算に置き換え、`bc` への依存を外した。`bc` は最小構成のコンテナに無いことがあり、欠けると**警告なく誤った数値**を出していた。`wc -m` のロケール問題と同じ失敗の型である。外部コマンドは `sed`・`tr`・`wc`・`grep`・`locale` のみになった。
 
-機械検査は任意工程であり、環境が欠けてもレビュー手順を止めない（exit 0 でスキップ）。一方、分量測定は誤った数値を出すくらいなら止めるべきなので、UTF-8 ロケールが無ければ `die` する。**この非対称は意図的である**。
+機械検査は任意工程であり、環境が欠けても推敲手順を止めない（exit 0 でスキップ）。一方、分量測定は誤った数値を出すくらいなら止めるべきなので、UTF-8 ロケールが無ければ `die` する。**この非対称は意図的である**。
 
 ### 検査の対象範囲
 
@@ -303,24 +349,24 @@ textlint が見るのは表記と語法だけで、論理・構成・根拠は�
 
 ## 更新の指針
 
-- **共通ルールの変更** → `styles/common.md` のみ。casual/formal 両方に効く。
-- **片方の文体だけ変更** → 該当する `styles/casual.md` か `styles/formal.md`。
-- **新しい文書種別の追加**（例: メール、プレゼン） → `styles/<種別>.md` を追加し、SKILL.md の「文書種別の判定」表に1行追加。common は触らない。ただし既存スタイルと守備範囲が重なる追加は避ける（ルーティングが曖昧になる）。
-- **description の変更** → 自動ディスパッチの精度に直結する。種別キーワード（レポート/ブログ/Zenn ⇔ Issue/PR/Design Doc/仕様書/設計書/議事録）を維持し、「会話的短文・コード生成は除外」の但し書きを残す。
-- **チェックリストの追加** → 共通なら common、種別固有なら該当 style の「固有チェックリスト」へ。ただし項目は、このスキル固有で、飛ばすと害が大きく、見落とされやすいものに限る（合わせて5〜9項目が目安）。機械で拾えるものは `lint.sh`・textlint に、中身の判断が要るものは SKILL.md の工程9（著者に示すもの）に置く。理由は「チェックリストを killer items に絞った」を参照。
-- **`lint.sh` の検出パターンを変える** → 検体（型を埋め込んだ下書き）と `docs/ai-prose.md` に当てて、検出件数の変化を確かめる。誤検出と見逃しの釣り合いは著者が決める。
-- **共通に置くか迷ったら style 側へ置く**。誤った共通化は、そのスタイルの利用者が気づかないまま品質を下げる。
-- 変更後は `mise run lint` と `mise run lint:text "plugins/writing-style/**/*.md"` で lint を通す（リポジトリ規約）。Windows ネイティブでの制約は README の「mise タスク」の注意点を参照。
-- **textlint のルールを変える** → `textlint/formal.json`（または `casual.json`）の `rules` と、同じファイルの `//why` を両方直す。`mise run lint:text` もこの `formal.json` を読むため、リポジトリのルートに `.textlintrc` を複製しない。
+- **共通ルールの変更** → `styles/common.md` のみ。casual/formal 両方に適用される
+- **片方の文体だけ変更** → 該当する `styles/casual.md` か `styles/formal.md`
+- **新しい文書種別の追加**（例: メール、プレゼン） → `styles/<種別>.md` を追加し、SKILL.md の「文書種別の判定」表に1行追加。common は触らない。ただし既存スタイルと守備範囲が重なる追加は避ける（ルーティングが曖昧になる）
+- **description の変更** → 自動ディスパッチの精度に直結する。種別キーワード（レポート/ブログ/Zenn ⇔ Issue/PR/Design Doc/ADR/仕様書/設計書/運用ガイド/議事録）を維持し、「会話的短文・コード生成は除外」の但し書きを残す
+- **チェックリストの追加** → 共通なら common、種別固有なら該当 style の「固有チェックリスト」へ。ただし項目は、このスキル固有で、飛ばすと害が大きく、見落とされやすいものに限る（合わせて5〜9項目が目安）。機械で検出できるものは `lint.sh`・textlint に、中身の判断が要るものは SKILL.md の工程9（著者に示すもの）に置く。理由は「チェックリストを killer items に絞った」を参照
+- **`lint.sh` の検出パターンを変える** → 検体（型を埋め込んだ下書き）と `docs/ai-prose.md` に当てて、検出件数の変化を確かめる。誤検出と見逃しの釣り合いは著者が決める
+- **共通に置くか迷ったら style 側へ置く**。誤った共通化は、そのスタイルの利用者が気づかないまま品質を下げる
+- 変更後は `mise run lint` と `mise run lint:text "plugins/writing-style/**/*.md"` で lint を通す（リポジトリ規約）。Windows ネイティブでの制約は README の「mise タスク」の注意点を参照
+- **textlint のルールを変える** → `textlint/formal.json`（または `casual.json`）の `rules` と、同じファイルの `//why` を両方直す。`mise run lint:text` もこの `formal.json` を読むため、リポジトリのルートに `.textlintrc` を複製しない
 
 ## なぜスキル外（docs/）に置くか
 
 このガイドは「スキルを実行するときには不要、更新するときだけ要る」情報。スキル実行時のコンテキストに載せたくない。
 
-- スキル起動時にロードされるのは `name`+`description`（常時）、`SKILL.md` 本体（起動時）、SKILL.md から参照され Claude が読むと判断したファイルのみ。**未参照ファイルはゼロトークン**（[best-practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）。
-- ただし、同梱ファイルはプロジェクト探索中に誤って読まれトークンを浪費する事例が報告されている（[anthropics/skills #763](https://github.com/anthropics/skills/issues/763)）。「非参照」は*デフォルトで読まれない*を保証するが*絶対に読まれない*ではない。
-- `.skillignore` 的な公式の除外機構は存在しない（[agentskills.io spec](https://agentskills.io/specification)）。SKILL.md 本文への人間専用コメント機能も未実装（[#177](https://github.com/anthropics/skills/issues/177)）。
-- → 最も確実な隔離は**物理的にスキル外へ置く**こと。`mise run install` の symlink はスキルディレクトリ単位なので、`docs/` 配下は `~/.claude/skills/` に露出せず、誤読リスクがゼロになる。リポジトリ既存の `docs/template-management.md` と同じ運用。
+- スキル起動時にロードされるのは `name`+`description`（常時）、`SKILL.md` 本体（起動時）、SKILL.md から参照され Claude が読むと判断したファイルのみ。**未参照ファイルはゼロトークン**（[best-practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)）
+- ただし、同梱ファイルはプロジェクト探索中に誤って読まれトークンを浪費する事例が報告されている（[anthropics/skills #763](https://github.com/anthropics/skills/issues/763)）。「非参照」が保証するのは*デフォルトで読まれない*ことまでで、*絶対に読まれない*ことまでは保証しない
+- `.skillignore` 的な公式の除外機構は存在しない（[agentskills.io spec](https://agentskills.io/specification)）。SKILL.md 本文への人間専用コメント機能も未実装（[#177](https://github.com/anthropics/skills/issues/177)）
+- → 最も確実な隔離は**物理的にスキル外へ置く**こと。`mise run install` の symlink はスキルディレクトリ単位なので、`docs/` 配下は `~/.claude/skills/` に露出せず、誤読リスクがゼロになる。リポジトリ既存の `docs/template-management.md` と同じ運用
 
 ## 参考文献
 
@@ -328,32 +374,32 @@ textlint が見るのは表記と語法だけで、論理・構成・根拠は�
 
 ### textlint が依拠するもの
 
-- [textlint](https://textlint.org/) — 検査エンジン本体
-- [textlint-rule-preset-ja-technical-writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing) — `formal.json` / `casual.json` が使うプリセット。各ルールの意図と既定値は README に記載。既定は「少し厳しめ」と明言されており、文書に合わせた調整を前提とする
-- [textlint-rule-no-kangxi-radicals](https://github.com/xl1/textlint-rule-no-kangxi-radicals) — 康熙部首（見た目が漢字に酷似する別符号）の検出。プリセット外で追加
-- [JTF 日本語標準スタイルガイド](https://www.jtf.jp/tips/styleguide) — 日本翻訳連盟による表記規約。[textlint-rule-preset-JTF-style](https://github.com/textlint-ja/textlint-rule-preset-JTF-style) が実装。導入検討時に比較したが本スキルでは不採用
-- [textlint 設定の記事（taiyolab, 2025）](https://taiyolab.com/ja/2025/03/03/textlint-settings/) — 導入のきっかけ。プリセットを用途で切り替える運用の出典
+- [textlint](https://textlint.org/)：検査エンジン本体
+- [textlint-rule-preset-ja-technical-writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)：`formal.json` / `casual.json` が使うプリセット。各ルールの意図と既定値は README に記載。既定は「少し厳しめ」と明言されており、文書に合わせた調整を前提とする
+- [textlint-rule-no-kangxi-radicals](https://github.com/xl1/textlint-rule-no-kangxi-radicals)：康熙部首（見た目が漢字に酷似する別符号）の検出。プリセット外で追加
+- [JTF 日本語標準スタイルガイド](https://www.jtf.jp/tips/styleguide)：日本翻訳連盟による表記規約。[textlint-rule-preset-JTF-style](https://github.com/textlint-ja/textlint-rule-preset-JTF-style) が実装。導入検討時に比較したが本スキルでは不採用
+- [textlint 設定の記事（taiyolab, 2025）](https://taiyolab.com/ja/2025/03/03/textlint-settings/)：導入のきっかけ。プリセットを用途で切り替える運用の出典
 
 ### 技術文書の作法
 
-- [Google Technical Writing One](https://developers.google.com/tech-writing/one) — 1文1アイデア、不要語の削除、リストの並列構造。段落の長さは [Paragraphs](https://developers.google.com/tech-writing/one/paragraphs) を参照
-- [Google developer documentation style guide](https://developers.google.com/style) — 番号付きリストの命令形動詞始まりなどの表記規約。1段落1アイデアの規定は [Paragraph structure](https://developers.google.com/style/paragraph-structure)
-- [高品質な技術文書を書くには（riywo, 2021）](https://blog.riywo.com/2021/01/how-to-write-high-quality-technical-doc/) — 執筆前の読み手・アウトプット・課題の定義、one-way / two-way door、Appendix 送りの判断
+- [Google Technical Writing One](https://developers.google.com/tech-writing/one)：1文1アイデア、不要語の削除、リストの並列構造。段落の長さは [Paragraphs](https://developers.google.com/tech-writing/one/paragraphs) を参照
+- [Google developer documentation style guide](https://developers.google.com/style)：番号付きリストの命令形動詞始まりなどの表記規約。1段落1アイデアの規定は [Paragraph structure](https://developers.google.com/style/paragraph-structure)
+- [高品質な技術文書を書くには（riywo, 2021）](https://blog.riywo.com/2021/01/how-to-write-high-quality-technical-doc/)：執筆前の読み手・アウトプット・課題の定義、one-way / two-way door、Appendix 送りの判断
 
 ### 箇条書きの是非
 
-- [Edward Tufte, *The Cognitive Style of PowerPoint*](https://www.edwardtufte.com/book/the-cognitive-style-of-powerpoint-pitching-out-corrupts-within-ebook/) — 箇条書きが因果・比較・証拠依存の分析を損なうとする事例分析
-- [Shaw et al., "Strategic Stories: How 3M Is Rewriting Business Planning"（HBR, 1998）](https://hbr.org/1998/05/strategic-stories-how-3m-is-rewriting-business-planning) — 箇条書きの事業計画が項目間の関係を未指定に残すという指摘
-- [Amazon の6ページメモ（CNBC, 2018）](https://www.cnbc.com/2018/04/23/what-jeff-bezos-learned-from-requiring-6-page-memos-at-amazon.html) — PowerPoint 廃止の運用判断
-- [F-Shaped Pattern For Reading Web Content（NN/g）](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/) — 走査読みの実測。リストと見出しが走査効率を上げるとする反対側の根拠
+- [Edward Tufte, *The Cognitive Style of PowerPoint*](https://www.edwardtufte.com/book/the-cognitive-style-of-powerpoint-pitching-out-corrupts-within-ebook/)：箇条書きが因果・比較・証拠依存の分析を損なうとする事例分析
+- [Shaw et al., "Strategic Stories: How 3M Is Rewriting Business Planning"（HBR, 1998）](https://hbr.org/1998/05/strategic-stories-how-3m-is-rewriting-business-planning)：箇条書きの事業計画が項目間の関係を未指定に残すという指摘
+- [Amazon の6ページメモ（CNBC, 2018）](https://www.cnbc.com/2018/04/23/what-jeff-bezos-learned-from-requiring-6-page-memos-at-amazon.html)：PowerPoint 廃止の運用判断
+- [F-Shaped Pattern For Reading Web Content（NN/g）](https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/)：走査読みの実測。リストと見出しが走査効率を上げるとする反対側の根拠
 
 ### 文字数の計数
 
-- [UAX #29: Unicode Text Segmentation](https://unicode.org/reports/tr29/) — 書記素クラスタの定義。`wordcount.sh` の計数単位を検討した際の根拠
+- [UAX #29: Unicode Text Segmentation](https://unicode.org/reports/tr29/)：書記素クラスタの定義。`wordcount.sh` の計数単位を検討した際の根拠
 
 ### Agent Skills の仕様
 
-- [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) — progressive disclosure とロード対象の規定
-- [agentskills.io specification](https://agentskills.io/specification) — 除外機構が存在しないことの確認
-- [anthropics/skills #763](https://github.com/anthropics/skills/issues/763) — 同梱ファイルの誤読によるトークン浪費の報告
-- [anthropics/skills #177](https://github.com/anthropics/skills/issues/177) — SKILL.md への人間専用コメント機能の要望
+- [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)：progressive disclosure とロード対象の規定
+- [agentskills.io specification](https://agentskills.io/specification)：除外機構が存在しないことの確認
+- [anthropics/skills #763](https://github.com/anthropics/skills/issues/763)：同梱ファイルの誤読によるトークン浪費の報告
+- [anthropics/skills #177](https://github.com/anthropics/skills/issues/177)：SKILL.md への人間専用コメント機能の要望
