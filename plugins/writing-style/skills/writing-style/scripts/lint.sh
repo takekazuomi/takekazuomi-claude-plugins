@@ -164,6 +164,32 @@ report_bullet_ratio() {
     ' "${stripped}"
 }
 
+# 太字と丸括弧の密度を出す（判定はせず数値だけ報告する）。
+# 脚注の定義とリンクの URL を除き、空白を除いた文字数を分母にする
+report_density() {
+    local stripped="$1"
+    local body flat chars bold paren
+
+    if [[ "${UTF8_OK}" -ne 1 ]]; then
+        echo "  太字・丸括弧の密度: UTF-8 ロケールが無いため省略"
+        return 0
+    fi
+
+    body="$(grep -vE '^\[\^[^]]+\]:' "${stripped}" \
+        | sed -E 's/\]\([^)]*\)/]/g; s/<https?:[^>]*>//g' || true)"
+    flat="$(printf '%s' "${body}" | tr -d '[:space:]')"
+    chars="${#flat}"
+    if [[ "${chars}" -eq 0 ]]; then
+        echo "  太字・丸括弧の密度: 本文なし"
+        return 0
+    fi
+    bold="$(printf '%s\n' "${body}" | grep -oE '\*\*[^*]+\*\*' | wc -l || true)"
+    paren="$(printf '%s\n' "${body}" | grep -o '（' | wc -l || true)"
+    awk -v b="${bold}" -v p="${paren}" -v c="${chars}" 'BEGIN {
+        printf "  太字 %d 個・丸括弧 %d 個 / %d 字 = 1,000字あたり 太字 %.1f・丸括弧 %.1f\n", b, p, c, b * 1000 / c, p * 1000 / c
+    }'
+}
+
 count_matches() {
     local pattern="$1" file="$2" n
     n="$(grep -cE "${pattern}" "${file}" 2>/dev/null || true)"
@@ -213,8 +239,14 @@ main() {
     scan WARN "対比構文" \
         'ではなく、.{1,30}(だ|である|になる|にある)' "${stripped}" "${findings}"
     scan WARN "空語" \
-        'することが可能|を行うことができ|といったことが|という点において' \
+        'ことが可能|を行うことができ|といったことが|という点において' \
         "${stripped}" "${findings}"
+    # 普通の主張としても使うため WARN にする。「重要なのは〜という点」は ERROR のメタ説明が拾う
+    scan WARN "評価の決まり文句" \
+        'が重要(です|だ|である)' "${stripped}" "${findings}"
+    # 読みで意味が割れる（しょうほん・せいほん）。「修正本文」「校正本」などの語の一部は除く
+    scan WARN "正本" \
+        '(^|[^修改校補訂是])正本' "${stripped}" "${findings}"
     # 生成 AI の普及後に技術文書で増えた比喩動詞。語幹だけで拾うため「薬が効く」なども拾う。
     # 直截な言い換えがあるかは機械で判定できないので WARN にする
     scan WARN "比喩動詞" \
@@ -243,6 +275,8 @@ main() {
     echo "=== 参考 ==="
     report_bullet_ratio "${stripped}"
     echo "  比率の目安は styles/casual.md を参照。モデル世代で適正値が動くため判定はしない"
+    report_density "${stripped}"
+    echo "  密度の目安は決めていない。判定はしない"
 
     if [[ "${errors}" -gt 0 || "${warnings}" -gt 0 ]]; then
         return 1

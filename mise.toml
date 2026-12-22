@@ -78,7 +78,7 @@ run = 'markdownlint-cli2 --fix "**/*.md"'
 # markdownlint は既存文書に未修正の指摘が残るため含めない（lint で個別に実行する）
 [tasks."test:static"]
 quiet = true
-description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck）"
+description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck・writing-style の lint.sh の回帰テスト）"
 run = [
   # `validate .` はマーケットプレイスのマニフェストだけを見るため、プラグインは個別に検証する。成功時の出力は捨てる
   '''
@@ -88,6 +88,8 @@ done
 ''',
   "scripts/check-registration.sh",
   "find plugins scripts -name '*.sh' -exec shellcheck {} +",
+  # lint.sh の型ごとに、当たる文と当たってはいけない文の件数を比べる
+  "bash plugins/writing-style/tests/lint-test.sh",
 ]
 
 # textlint は本体とルールパッケージが同じ node_modules に居ないと解決できないため、npm で管理する
