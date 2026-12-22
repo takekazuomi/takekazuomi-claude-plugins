@@ -4,6 +4,16 @@
 
 > 実装（plugin の `hooks/hooks.json`・スクリプト作成等）は別タスク。本メモは設計と方針の記録。
 
+## 実装の決定（2026-12-22）
+
+下書きの段は、[git-draft](../plugins/git-draft/skills/git-draft/SKILL.md) スキルとして実装した（#20）。以下の節の案5から、次の点を変えた。
+
+- **AI は実行しない**: 案5は、AI が実行する直前に hook で許可を求める。git-draft では、AI は下書きを `tmp/git-draft/` に置いて止まり、人が別のターミナルで `run-draft.sh` を流す。実行の場面に AI が関わらないので、許可の確認は、送る内容を1件ずつ見て答える形になる
+- **hook は含めない**: AI が git や gh を直接呼ぶことを、このスキルは強制的には止めない。止めるのは利用者の permissions の deny か、別に作る hook の役割とする
+- **Issue も対象にする**: コミット、push、PR の作成と更新に、Issue の作成と更新を加えた
+- **スクリプトは同梱する**: 案件ごとに AI がスクリプトを書くと、動かして確かめないまま渡すことになる。共通の `run-draft.sh` を同梱し、偽物の git と gh で最後まで通すテストを `test:static` に入れた
+- **pr-workflow も git-draft に従う**: pr-workflow は、確認のあとに AI がコミットと PR の作成を実行していた。下書きで止まる形に改め、worktree の作成と削除もコマンドを示して人に任せる。git-draft が無いと動かないので、`plugin.json` の `dependencies` に宣言した
+
 ## やりたいこと
 
 - Claude Code（AI）が `git commit` / `git push` / `gh pr create` を勝手に実行するのを禁止し、ユーザーの許可を挟む

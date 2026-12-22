@@ -7,6 +7,7 @@ Claude Code用のスキル集。プロジェクトに導入し、チームで共
 | スキル                                                                                       | 説明                                     |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | [bash-script-template](./plugins/bash-script-template/skills/bash-script-template/SKILL.md)   | 新規bashスクリプトの作成                 |
+| [git-draft](./plugins/git-draft/skills/git-draft/SKILL.md)                                    | コミット・PR・Issue の下書きを用意し、人がレビューして実行する |
 | [go-project-scaffold](./plugins/go-project-scaffold/skills/go-project-scaffold/SKILL.md)      | 新規Goプロジェクトの初期化               |
 | [mysql-container-setup](./plugins/mysql-container-setup/skills/mysql-container-setup/SKILL.md) | ローカルテスト用MySQLコンテナ追加        |
 | [pr-workflow](./plugins/pr-workflow/skills/pr-workflow/SKILL.md)                              | worktree作成からPR作成までのワークフロー |
@@ -55,7 +56,7 @@ mise run install
 | `mise run lint-fix`  | Markdown の lint と自動修正（markdownlint） |
 | `mise run lint:text` | 日本語文書の textlint 検査（writing-style の formal 設定。引数でファイルを絞れる） |
 | `mise run setup:node` | textlint を npm で導入（`lint:text` が自動で実行。Windows では導入しない） |
-| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck・writing-style の `lint.sh` の回帰テスト）。Claude Code の CLI が必要 |
+| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck・writing-style の `lint.sh` と git-draft の `run-draft.sh` の回帰テスト）。Claude Code の CLI が必要 |
 | `mise tasks`         | タスク一覧を表示                   |
 
 注意点:
@@ -81,7 +82,7 @@ mise run install
 
 ## 使い方
 
-Claude Code で各スキルをスラッシュコマンドとして実行する。`/bash-script-template`、`/go-project-scaffold`、`/mysql-container-setup`、`/pr-workflow`、`/go-pr-review`、`/workspace`、`/writing-style`、`/memo-capture` が使える。
+Claude Code で各スキルをスラッシュコマンドとして実行する。`/bash-script-template`、`/git-draft`、`/go-project-scaffold`、`/mysql-container-setup`、`/pr-workflow`、`/go-pr-review`、`/workspace`、`/writing-style`、`/memo-capture` が使える。
 
 ## 構造
 
@@ -93,6 +94,12 @@ takekazuomi-claude-plugins/
 │   ├── bash-script-template/
 │   │   ├── .claude-plugin/plugin.json
 │   │   └── skills/bash-script-template/SKILL.md
+│   ├── git-draft/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── skills/git-draft/
+│   │   │   ├── SKILL.md
+│   │   │   └── scripts/                # run-draft.sh（下書きを1件ずつレビューして実行）
+│   │   └── tests/                      # run-draft.sh の回帰テスト（test:static）
 │   ├── go-project-scaffold/
 │   │   ├── .claude-plugin/plugin.json
 │   │   └── skills/go-project-scaffold/SKILL.md

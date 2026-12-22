@@ -8,7 +8,7 @@ shellcheck = "0.11.0"
 
 [env]
 # 対象スキル一覧。install / uninstall / list が参照する
-SKILLS = "bash-script-template go-project-scaffold go-pr-review memo-capture mysql-container-setup pr-workflow workspace writing-style"
+SKILLS = "bash-script-template git-draft go-project-scaffold go-pr-review memo-capture mysql-container-setup pr-workflow workspace writing-style"
 
 [tasks.install]
 quiet = true
@@ -78,7 +78,7 @@ run = 'markdownlint-cli2 --fix "**/*.md"'
 # markdownlint は既存文書に未修正の指摘が残るため含めない（lint で個別に実行する）
 [tasks."test:static"]
 quiet = true
-description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck・writing-style の lint.sh の回帰テスト）"
+description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck・writing-style の lint.sh と git-draft の run-draft.sh の回帰テスト）"
 run = [
   # `validate .` はマーケットプレイスのマニフェストだけを見るため、プラグインは個別に検証する。成功時の出力は捨てる
   '''
@@ -87,9 +87,11 @@ for target in . plugins/*/; do
 done
 ''',
   "scripts/check-registration.sh",
-  "find plugins scripts -name '*.sh' -exec shellcheck {} +",
+  "find plugins scripts \\( -name '*.sh' -o -path '*/tests/fake/*' \\) -type f -exec shellcheck {} +",
   # lint.sh の型ごとに、当たる文と当たってはいけない文の件数を比べる
   "bash plugins/writing-style/tests/lint-test.sh",
+  # 偽物の git と gh で、下書きの表示から実行までを通す
+  "bash plugins/git-draft/tests/run-draft-test.sh",
 ]
 
 # textlint は本体とルールパッケージが同じ node_modules に居ないと解決できないため、npm で管理する
