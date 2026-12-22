@@ -1,11 +1,15 @@
 ---
 name: pr-workflow
-description: worktree作成からPR作成まで一貫実行するワークフロー。ブランチ作成、実装、lint/test、PRサマリー作成を段階的に実施。機能追加やバグ修正でPRを作成する際に使用。
+description: worktree作成からPR作成まで一貫して進めるワークフロー。ブランチ作成、実装、lint/test、コミットとPRの下書きを段階的に実施。機能追加やバグ修正でPRを作成する際に使用。
 ---
 
 # pr-workflow
 
-worktree作成からPR作成まで一貫して実行するワークフロー。
+worktree作成からPR作成まで一貫して進めるワークフロー。
+
+コミット、push、PR 作成は git-draft スキルに従う。AI は下書きを用意して止まり、ユーザーが別のターミナルで実行する。worktree の作成と削除も、コマンドを示してユーザーに任せる。
+
+git-draft が使えなければ、`/plugin install git-draft@takekazuomi-claude-plugins` を案内して止まる。AI がコミットや PR 作成を代わりに実行しない。
 
 ## いつ使うか
 
@@ -38,12 +42,9 @@ worktree作成からPR作成まで一貫して実行するワークフロー。
    - 引数で指定された場合はそれを使用
    - 未指定の場合はユーザーに確認
 
-3. tmpディレクトリの確認・作成
-   - worktreeパス配下に `tmp/` を作成
-   - `.gitignore` に `tmp/` が含まれているか確認
-   - 未設定の場合はユーザーに追加確認
-
 ### Phase 2: worktree作成
+
+次のコマンドを、値を埋めてユーザーに示し、実行を待つ。
 
 ```bash
 git worktree add -b <ブランチ名> ~/wt/github.com/<ユーザー>/<リポジトリ>/<ブランチタイプ>/<ブランチ名> main
@@ -51,105 +52,53 @@ git worktree add -b <ブランチ名> ~/wt/github.com/<ユーザー>/<リポジ�
 
 worktreeパス: `~/wt/github.com/<ユーザー>/<リポジトリ>/<ブランチタイプ>/<ブランチ名>`
 
+実行したと言われたら、`git worktree list` で作成を確かめてから次へ進む。
+
 ### Phase 3: 実装作業
 
 - ファイル編集は絶対パスを使用
 - コマンド実行は `cd <worktreeパス> && <コマンド>` 形式
 - Plan modeで計画・実装を進める
 
-### Phase 4: コミット（繰り返し可能）
-
-1. 変更をステージング
-2. `tmp/commit-msg.md` にコミットメッセージのドラフト作成
-3. ユーザーにファイル編集の機会を提供
-4. 確認後、コミット実行
+### Phase 4: 検査
 
 ```bash
-# tmp/commit-msg.md の形式
-コミットタイトル（1行目）
-
-本文（詳細説明）
+cd <worktreeパス> && command make lint && command make test
 ```
 
-5. 追加コミットが必要か確認
-   - 必要な場合はPhase 3に戻る
-   - 完了の場合はPhase 5へ
+Makefile が無ければ、プロジェクトの lint と test の手順に従う。失敗したら、修正して Phase 3 に戻るか、そのまま続けるかをユーザーに確認する。
 
-### Phase 5: PR作成準備
+### Phase 5: 下書き
 
-1. lint/test実行
+git-draft の手順で、worktree の `tmp/git-draft/<話題>/` に下書きを用意し、実行のコマンドを示して止まる。話題には、ブランチ名を使う。
+
+- **PR まで一度に出す場合**: コミット（目的ごとに1件）、push、PR の順に並べる
+- **途中でコミットだけする場合**: コミットの下書きだけを用意する。実行されたのを確かめて Phase 3 に戻る。次の下書きは、`<ブランチ名>-2` のように別の話題に分ける
+
+メッセージと本文の書き方、`tmp/` が gitignore されていることの確認は、git-draft に従う。
+
+### Phase 6: 確認と案内
+
+ユーザーが実行したと言ったら、次を行う。
+
+1. git-draft の手順で、コミット、push、PR の結果を読み直す
+2. PR の URL を示す
+3. マージ後に使う、worktree の削除コマンドを示す
+
    ```bash
-   cd <worktreeパス> && command make lint && command make test
+   git worktree remove ~/wt/github.com/<ユーザー>/<リポジトリ>/<ブランチタイプ>/<ブランチ名>
    ```
 
-2. 失敗時の対応
-   - ユーザーに続行するか確認
-   - 修正する場合はPhase 3に戻る
+## ユーザーに渡すところ
 
-3. `tmp/pr-summary.md` にPRサマリー作成
-   ```markdown
-   ## 目的
-
-   - 目的1（コミットの SHA）
-   - 目的2（コミットの SHA）
-
-   ## Issue との責務分担
-
-   この PR で扱う範囲と、紐づく Issue や別の Issue に残す範囲
-
-   ## レビューしてほしい点
-
-   - 判断に迷った点や、影響の大きい点
-   ```
-
-   - 目的は、目的ごとに1行で書き、対応するコミットの SHA かリンクを添える
-   - 紐づく Issue が無ければ、無いと書く
-   - レビューしてほしい点は、数個に絞る
-   - 変更点の列挙、チェックリスト、検証方法と結果は書かない。変更点は差分で読める。リポジトリの PR テンプレートにこれらの節があっても入れない
-
-4. ユーザーにファイル編集の機会を提供
-
-### Phase 6: PR作成
-
-1. リモートプッシュ
-   ```bash
-   cd <worktreeパス> && git push -u origin <ブランチ名>
-   ```
-
-2. PR作成
-   ```bash
-   cd <worktreeパス> && gh pr create --title "<タイトル>" --body "$(cat tmp/pr-summary.md)"
-   ```
-
-3. 完了通知
-   - PR URLを表示
-   - worktree削除手順を案内
-     ```bash
-     git worktree remove ~/wt/github.com/<ユーザー>/<リポジトリ>/<ブランチタイプ>/<ブランチ名>
-     ```
-
-## 作業ファイル構造
-
-```
-<worktreeパス>/tmp/
-├── commit-msg.md       # コミットメッセージ（ユーザー編集可）
-├── pr-summary.md       # PRサマリー（ユーザー編集可）
-└── workflow-state.md   # ワークフロー状態（Claude管理）
-```
-
-## ユーザー確認ポイント
-
-| タイミング | 確認内容 |
+| タイミング | 内容 |
 |-----------|---------|
-| 初期化時 | ブランチ名（引数未指定時） |
-| 初期化時 | tmpをgitignoreに追加（未設定時） |
-| コミット前 | コミットメッセージの確認 |
-| コミット後 | 追加コミットを行うか |
-| PR作成前 | PRサマリーの確認 |
-| PR作成前 | lint/test失敗時の続行 |
+| 初期化時 | ブランチ名の確認（引数未指定時） |
+| 初期化後 | worktree の作成 |
+| 検査の失敗時 | 修正するか、続けるかの判断 |
+| 下書きの用意後 | 下書きのレビューと、`run-draft.sh` の実行 |
+| PR のレビュー後 | マージと、worktree の削除 |
 
 ## 注意事項
 
-- PRのマージはユーザーが手動で行う
-- マージ後は `git worktree remove` でworktreeを削除
 - `command make` を使用（Makefileのalias問題回避）
