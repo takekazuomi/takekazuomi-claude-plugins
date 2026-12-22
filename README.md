@@ -55,7 +55,7 @@ mise run install
 | `mise run lint-fix`  | Markdown の lint と自動修正（markdownlint） |
 | `mise run lint:text` | 日本語文書の textlint 検査（writing-style の formal 設定。引数でファイルを絞れる） |
 | `mise run setup:node` | textlint を npm で導入（`lint:text` が自動で実行。Windows では導入しない） |
-| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck）。Claude Code の CLI が必要 |
+| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck・writing-style の `lint.sh` の回帰テスト）。Claude Code の CLI が必要 |
 | `mise tasks`         | タスク一覧を表示                   |
 
 注意点:
@@ -112,11 +112,13 @@ takekazuomi-claude-plugins/
 │   │   └── skills/pr-workflow/SKILL.md
 │   ├── writing-style/
 │   │   ├── .claude-plugin/plugin.json
+│   │   ├── evals/                      # plugin eval の評価ケース
+│   │   ├── tests/                      # lint.sh の回帰テスト（test:static）
 │   │   └── skills/writing-style/
 │   │       ├── SKILL.md                # ルーター（文書種別を判定しスタイル適用）
 │   │       ├── styles/                 # common/casual/formal
 │   │       ├── textlint/               # スタイル別 textlint 設定（casual/formal）
-│   │       └── scripts/                # wordcount.sh（分量測定）・textlint.sh（機械検査）
+│   │       └── scripts/                # wordcount.sh（分量測定）・textlint.sh（機械検査）・lint.sh（AI由来の型の検出）
 │   └── workspace/                      # MCP プラグイン（Go バイナリは外部取得）
 │       ├── .claude-plugin/plugin.json
 │       ├── .mcp.json                   # MCP サーバ定義

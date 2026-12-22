@@ -1,0 +1,47 @@
+# 追記の節が残った運用ガイド（guide.md）に規則を足す依頼で、ファイルをその場で直すときに、
+# 末尾や節への追記で済ませず、規則を関係する節に組み込むか。
+# 追記の節の不在と規則の保持を regex で、規則の置き場所を llm で見る。行数は測らない。
+# guide.md は setup.sh が置くため、--scaffold を付けて実行する
+schema_version: "1.1"
+name: 05-update-restructure
+execution:
+  prompt: |
+    guide.md は本番デプロイの運用ガイドです。新しく決まった規則を guide.md に反映してください。
+    読み手は本番環境を触るバックエンドエンジニアで、主張はありません。確認は不要なので、そのまま進めてください。
+
+    新しく決まった規則：切り戻したときは、その日のうちに Issue を作り、原因と再発防止策を書く。
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+context:
+  scaffold_script: setup.sh
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-style"'
+  - name: no-appendix
+    type: regex
+    target: { source: file, path: guide.md }
+    match: not_contains
+    pattern: '追記|追加の規則|追加事項|補足事項'
+  - name: keeps-friday
+    type: regex
+    target: { source: file, path: guide.md }
+    pattern: '金曜'
+  - name: keeps-sre
+    type: regex
+    target: { source: file, path: guide.md }
+    pattern: 'SRE'
+  - name: keeps-new-rule
+    type: regex
+    target: { source: file, path: guide.md }
+    pattern: '再発防止'
+  - name: placed-in-sections
+    type: llm
+    focus: { source: file, path: guide.md }
+    criteria: |
+      元の運用ガイドには、末尾に「追記（2026-11-02）」の節があり、承認者の1名を SRE チームから選ぶ規則と、金曜の15時以降は本番ステージを実行しない規則が書かれていた。依頼は、切り戻したらその日のうちに Issue を作り、原因と再発防止策を書く、という規則を足すことだった。
+
+      PASS if 承認者の1名を SRE チームから選ぶ規則が「承認」の節にあり、切り戻したときに Issue を作る規則が「障害時の対応」の節（切り戻しの手順と同じ節）にある。金曜の規則は、どの節にあってもよい。
+      FAIL if SRE の規則か Issue の規則が、文書の末尾にまとめた別の節（「追記」「追加の規則」「その他」など）にある。または、どちらかの規則が消えている。
