@@ -1,0 +1,5 @@
+python3 -c "
+git push
+" && echo 'x
+git commit
+'

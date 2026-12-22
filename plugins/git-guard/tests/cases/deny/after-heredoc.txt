@@ -1,0 +1,4 @@
+cat > msg <<'EOF'
+it's a "message
+EOF
+git commit -F msg

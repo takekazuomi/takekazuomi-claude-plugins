@@ -1,0 +1,7 @@
+{
+  "name": "git-guard",
+  "description": "AI が git と GitHub の状態を変えるコマンドを直接呼ぶのを hook で止める",
+  "version": "0.1.0",
+  "dependencies": ["git-draft"],
+  "author": { "name": "takekazuomi" }
+}

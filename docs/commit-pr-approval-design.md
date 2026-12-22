@@ -9,10 +9,20 @@
 下書きの段は、[git-draft](../plugins/git-draft/skills/git-draft/SKILL.md) スキルとして実装した（#20）。以下の節の案5から、次の点を変えた。
 
 - **AI は実行しない**: 案5は、AI が実行する直前に hook で許可を求める。git-draft では、AI は下書きを `tmp/git-draft/` に置いて止まり、人が別のターミナルで `run-draft.sh` を流す。実行の場面に AI が関わらないので、許可の確認は、送る内容を1件ずつ見て答える形になる
-- **hook は含めない**: AI が git や gh を直接呼ぶことを、このスキルは強制的には止めない。止めるのは利用者の permissions の deny か、別に作る hook の役割とする
+- **hook は含めない**: AI が git や gh を直接呼ぶことを、このスキルは強制的には止めない。止めるのは、次の節の git-guard か、利用者の permissions の deny の役割とする
 - **Issue も対象にする**: コミット、push、PR の作成と更新に、Issue の作成と更新を加えた
 - **スクリプトは同梱する**: 案件ごとに AI がスクリプトを書くと、動かして確かめないまま渡すことになる。共通の `run-draft.sh` を同梱し、偽物の git と gh で最後まで通すテストを `test:static` に入れた
 - **pr-workflow も git-draft に従う**: pr-workflow は、確認のあとに AI がコミットと PR の作成を実行していた。下書きで止まる形に改め、worktree の作成と削除もコマンドを示して人に任せる。git-draft が無いと動かないので、`plugin.json` の `dependencies` に宣言した
+
+### hook は git-guard に分ける
+
+hook の段は、[git-guard](../plugins/git-guard/README.md) プラグインとして実装した（#24）。
+
+- **確認でなく拒否にする**: 案5の `ask` は、承認すれば AI が実行する。git-draft は AI が実行しない前提なので、`deny` で止め、下書きを用意するよう理由の文で促す
+- **git-draft と別のプラグインにする**: 同梱すると、下書きだけを使いたい利用者にも拒否が強制される。git-guard は git-draft に依存し、逆の依存は無い
+- **hook の `if` を使わない**: `if` の一致は確実ではないと公式の文書にある。`git -C x commit` に当てる型は `git log --grep commit` にも当たる。hook の中でコマンドを字句として読み、引用符とヒアドキュメントの中の文章は対象から外す
+- **awk だけで書く**: 利用者の環境に jq や Python を求めない
+- **bypass 検査は入れない**: `--no-verify` などの検査は案5にあったが、コミット自体を止めるので要らない
 
 ## やりたいこと
 

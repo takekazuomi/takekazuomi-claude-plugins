@@ -1,0 +1,6 @@
+cat <<A <<"B C"
+git push
+A
+git push
+B C
+echo done

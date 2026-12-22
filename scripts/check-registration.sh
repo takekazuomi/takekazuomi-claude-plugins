@@ -7,6 +7,7 @@
 #   - .claude-plugin/marketplace.json（name・source・description）
 #   - README.md（スキル一覧の表と構造ツリー）
 #   - mise.toml の SKILLS
+# skills/ が無く hooks/hooks.json があるものは、hook だけのプラグインとして SKILL.md と SKILLS を求めない。
 #
 # 使い方: mise run test:static（SKILLS は mise.toml の [env] から渡る）
 set -euo pipefail
@@ -50,7 +51,7 @@ in_skills() {
     return 1
 }
 
-# README のスキル一覧の表（| で始まる行）にある SKILL.md へのリンクから名前を取り出す
+# README のスキル一覧の表（| で始まる行）にある plugins/ へのリンクから名前を取り出す
 readme_table_names() {
     awk '
         index($0, "|") == 1 {
@@ -148,10 +149,14 @@ main() {
         name="$(basename "${dir}")"
         names+=("${name}")
         check_manifest "${name}"
-        check_skill "${name}"
+        if [[ ! -d "plugins/${name}/skills" && -f "plugins/${name}/hooks/hooks.json" ]]; then
+            ! in_skills "${name}" || fail "${name}: スキルが無いのに mise.toml の SKILLS にある"
+        else
+            check_skill "${name}"
+            in_skills "${name}" || fail "${name}: mise.toml の SKILLS にない"
+        fi
         check_marketplace "${name}"
         check_readme "${name}"
-        in_skills "${name}" || fail "${name}: mise.toml の SKILLS にない"
     done
     shopt -u nullglob
     [[ ${#names[@]} -gt 0 ]] || die "plugins/ にプラグインがない"

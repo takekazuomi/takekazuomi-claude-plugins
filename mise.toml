@@ -7,7 +7,7 @@ jq = "1.8.2"
 shellcheck = "0.11.0"
 
 [env]
-# 対象スキル一覧。install / uninstall / list が参照する
+# 対象スキル一覧。install / uninstall / list が参照する。hook だけのプラグイン（git-guard）は入れない
 SKILLS = "bash-script-template git-draft go-project-scaffold go-pr-review memo-capture mysql-container-setup pr-workflow workspace writing-style"
 
 [tasks.install]
@@ -78,7 +78,7 @@ run = 'markdownlint-cli2 --fix "**/*.md"'
 # markdownlint は既存文書に未修正の指摘が残るため含めない（lint で個別に実行する）
 [tasks."test:static"]
 quiet = true
-description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck・writing-style の lint.sh と git-draft の run-draft.sh の回帰テスト）"
+description = "静的検査（plugin validate --strict・スキル登録の整合・shellcheck・writing-style の lint.sh と git-draft の run-draft.sh、git-guard の hook の回帰テスト）"
 run = [
   # `validate .` はマーケットプレイスのマニフェストだけを見るため、プラグインは個別に検証する。成功時の出力は捨てる
   '''
@@ -92,6 +92,8 @@ done
   "bash plugins/writing-style/tests/lint-test.sh",
   # 偽物の git と gh で、下書きの表示から実行までを通す
   "bash plugins/git-draft/tests/run-draft-test.sh",
+  # 止めるコマンドと止めないコマンドを hook に渡し、判定を比べる（コマンドは実行しない）
+  "bash plugins/git-guard/tests/guard-test.sh",
 ]
 
 # textlint は本体とルールパッケージが同じ node_modules に居ないと解決できないため、npm で管理する

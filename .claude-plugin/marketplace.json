@@ -5,6 +5,7 @@
   "plugins": [
     { "name": "bash-script-template", "source": "./plugins/bash-script-template", "description": "新規bashスクリプトの作成" },
     { "name": "git-draft", "source": "./plugins/git-draft", "description": "コミット・PR・Issue の下書きを用意し、人がレビューして実行する" },
+    { "name": "git-guard", "source": "./plugins/git-guard", "description": "AI が git と GitHub の状態を変えるコマンドを直接呼ぶのを hook で止める" },
     { "name": "go-project-scaffold", "source": "./plugins/go-project-scaffold", "description": "新規Goプロジェクトの初期化" },
     { "name": "go-pr-review", "source": "./plugins/go-pr-review", "description": "Go専用PRレビュー" },
     { "name": "memo-capture", "source": "./plugins/memo-capture", "description": "見つけた知見・アイディアを共通メモリポジトリに残す" },

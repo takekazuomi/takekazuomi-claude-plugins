@@ -1,0 +1,6 @@
+git commit -m "$(cat <<'EOF'
+件名 (x)
+
+it's
+EOF
+)"
