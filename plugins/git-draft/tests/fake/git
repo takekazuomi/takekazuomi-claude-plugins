@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# git の偽物。読み取りには FAKE の状態を返し、書き込みは FAKE/log に記録するだけにする
+set -euo pipefail
+[[ "${1:-}" != "-C" ]] || shift 2
+while [[ "${1:-}" == "--literal-pathspecs" || "${1:-}" == "--no-pager" ]]; do shift; done
+cmd="$1"
+shift
+case "${cmd}" in
+    rev-parse)
+        case "$*" in
+            "--abbrev-ref HEAD") echo "work" ;;
+            "--show-toplevel") echo "${FAKE}" ;;
+            "HEAD") cat "${FAKE}/head" ;;
+            *) exit 1 ;;
+        esac
+        ;;
+    diff) [[ ! -f "${FAKE}/staged" ]] ;;
+    status) if [[ "$*" == *" -- "* ]]; then echo " M a.txt"; else printf ' M a.txt\n?? other.txt\n'; fi ;;
+    ls-remote) [[ ! -s "${FAKE}/remote" ]] || printf '%s\trefs/heads/work\n' "$(<"${FAKE}/remote")" ;;
+    merge-base) [[ ! -f "${FAKE}/diverged" ]] ;;
+    log) echo "abc1234 コミットの件名" ;;
+    add) echo "git add $*" >>"${FAKE}/log" ;;
+    reset) echo "git reset" >>"${FAKE}/log" ;;
+    commit)
+        [[ ! -f "${FAKE}/commit-fails" ]] || exit 1
+        { echo "git commit"; cat; } >>"${FAKE}/log"
+        echo "2222222222222222222222222222222222222222" >"${FAKE}/head"
+        ;;
+    push)
+        echo "git push $*" >>"${FAKE}/log"
+        cat "${FAKE}/head" >"${FAKE}/remote"
+        ;;
+    *)
+        echo "偽物の git が知らない操作: ${cmd} $*" >&2
+        exit 1
+        ;;
+esac

@@ -324,6 +324,12 @@ casual には、人間らしさの要素（感情表現、判断・感想、比�
 
 05 を Opus 5.6 のスキルありだけで3回流し、`no-appendix` と `placed-in-sections` を含む全グレーダーに3回とも合格した（足す前は2/3）。どの回も、移した規則と消えた日付を返答で示した。差は1回なので、裏づけとしては弱い。変更履歴の節を残すかどうかは、評価で確かめていない。前の節までの表は、この規定を足す前の値である。結果は `plugins/writing-style/evals/results/2026-12-22T02-01-12-080Z/` にある。
 
+### PR の骨子を git-draft へ移す（2026-12-22）
+
+`formal.md` 2節の骨子表にあった PR の行と、PR に書かないものの規定を、[git-draft](../../plugins/git-draft/skills/git-draft/SKILL.md) の「PR の本文」へ移した（#20）。案6の暫定の扱いは、これで終わった。`formal.md` の PR の行は git-draft を参照し、導入されていない環境ではリポジトリの PR テンプレートに従う。Issue の骨子と、PR の説明に formal の文体を当てることは変えていない。
+
+version は 0.6.0 から 0.7.0 へ上げた。0.6.0 は配布済みで、git-draft の無い環境では PR の骨子が変わるため。
+
 ### なぜ voice bleed が起きないか
 
 casual と formal は文体が正反対（砕け↔正確さ優先）。progressive disclosure により、**使用時は `common.md` ＋ 片方の style だけがコンテキストに載る**。両スタイルが同時にロードされないため、casual ルールが formal 文書に混入する事故を構造的に防げる。

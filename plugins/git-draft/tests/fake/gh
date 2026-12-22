@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# gh の偽物。一覧と本文には FAKE の状態を返し、作成と更新は FAKE/log に記録するだけにする
+set -euo pipefail
+case "$1 $2" in
+    "pr list") [[ ! -f "${FAKE}/pr" ]] || cat "${FAKE}/pr" ;;
+    "issue list") [[ ! -f "${FAKE}/issue" ]] || cat "${FAKE}/issue" ;;
+    "pr view" | "issue view") if [[ "$*" == *"--json title"* ]]; then echo "古いタイトル"; else echo "古い本文"; fi ;;
+    "pr create" | "issue create")
+        { echo "gh $*"; cat; } >>"${FAKE}/log"
+        echo "https://github.com/o/r/$1/7"
+        ;;
+    "pr edit" | "issue edit")
+        { echo "gh $*"; cat; } >>"${FAKE}/log"
+        echo "https://github.com/o/r/$1/$3"
+        ;;
+    *)
+        echo "偽物の gh が知らない操作: $*" >&2
+        exit 1
+        ;;
+esac
