@@ -1,0 +1,79 @@
+# 受け入れ条件
+git status
+git status --short
+git log --oneline -5
+gh pr view 1
+# ほかの読み取り
+git
+git --version
+git diff HEAD~1
+git show HEAD:README.md
+git -C /x log
+git log --grep "git push"
+git log --grep commit
+git log -- commit
+git branch
+git branch -a
+git branch -vv
+git branch -r
+git branch --show-current
+git branch --list 'x*'
+git branch --contains HEAD
+git branch --sort -committerdate
+git branch -a --format '%(refname)'
+git tag
+git tag -l 'v*'
+git tag -n
+git tag --points-at HEAD
+git stash list
+git stash show -p
+git worktree list
+git remote -v
+git remote get-url origin
+git remote show origin
+git submodule status
+git reflog
+git rev-parse --abbrev-ref HEAD
+git for-each-ref refs/tags
+git merge-base main HEAD
+git commit --help
+git push --dry-run
+gh
+gh --version
+gh auth status
+gh pr list --head x --state all
+gh pr checks 1
+gh pr diff 1
+gh -R o/r issue view 1
+gh pr create --help
+gh issue list
+gh run view 1 --log
+gh release view v1
+gh search issues x
+gh api repos/o/r/branches/main --jq .commit.sha
+gh api -X GET search/issues -f q=x
+gh api repos/o/r -H 'Accept: x'
+gh api graphql -f query='query { viewer { login } }'
+# 文字として現れるだけのもの
+echo "git push"
+echo 'git commit; git push'
+echo git push
+grep -rn "gh pr create" .
+grep -r 'x' . # git push
+echo "a && git push"
+rg 'git (commit|push)' docs
+printf '%s\n' git push
+ls .git
+cat .github/push
+digit push
+mygit push
+cat git commit
+command -v git gh
+x="git push"
+a=(git push)
+ls > git; ls push
+echo $((1 << 2)) push
+bash script.sh git push
+bash run-draft.sh --dry-run tmp/git-draft/x
+npm run git push
+echo "it's" && ls 'git push'

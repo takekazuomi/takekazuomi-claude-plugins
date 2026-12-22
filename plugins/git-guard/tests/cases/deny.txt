@@ -1,0 +1,91 @@
+# 受け入れ条件
+git commit -m "x"
+git push
+gh pr create --title x --body y
+gh issue create --title x
+# ほかの書き込み
+git add .
+git commit
+git fetch origin
+git checkout -b x
+git switch main
+git reset --hard
+git stash
+git stash push -u
+git stash pop
+git merge main
+git rebase -i HEAD~2
+git worktree add ../x
+git worktree remove ../x
+git remote add o url
+git remote set-url origin x
+git branch new
+git branch -D old
+git branch -vd old
+git branch -m a b
+git branch --set-upstream-to=origin/x
+git tag v1
+git tag -a v1 -m x
+git tag -d v1
+git submodule update --init
+git bisect start
+gh pr merge 1
+gh pr edit 1 --body x
+gh pr new
+gh issue close 1
+gh issue comment 1 -b x
+gh release create v1
+gh repo delete o/r
+gh label create x
+gh secret set X
+gh workflow run x
+gh pr -R o/r create
+gh -R o/r pr create
+gh api -X POST repos/o/r/issues
+gh api repos/o/r/issues -XPATCH
+gh api --method=DELETE repos/o/r
+gh api repos/o/r/issues -f title=x
+gh api repos/o/r/issues --input body.json
+gh api graphql -f query='mutation { x }'
+gh api graphql -F query=@q.graphql
+# 書き方の違い
+git -C /tmp/x commit -m x
+git -c user.name=x commit
+git --no-pager push
+git --git-dir /x/.git push
+/usr/bin/git push
+"git" push
+g\it push
+FOO=bar git push
+cd x && git commit -m y
+cd x; git push
+true || git push
+sleep 1 & git push
+echo x | git commit -F -
+(cd x && git push)
+{ git push; }
+if git push; then echo ok; fi
+for i in 1 2; do git push; done
+! git push
+echo "$(git push)"
+echo `git push`
+x=$(git commit -m y)
+cat <(git push)
+bash -c 'git push'
+bash -lc "cd x && git push"
+bash -o pipefail -c 'git push'
+sh -c "bash -c 'git push'"
+eval "git push"
+command git push
+env FOO=1 git push
+timeout 10 git push
+xargs -n 1 git add
+echo a | xargs -I {} git add {}
+sudo -u me git push
+git push > /dev/null 2>&1
+git push 2>&1 | tail -1
+2>/dev/null git push
+f() { git push; }; f
+case x in x) git push;; esac
+git commit -m "件名（日本語）"
+[ -n "$x" ] && git push

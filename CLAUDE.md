@@ -20,6 +20,8 @@ Claude Code用のスキル集。プロジェクトに導入しチームで共有
 6. `mise.toml` の `SKILLS` にスキル名を追加
 7. 検証: `mise run test:static`（`claude plugin validate --strict`・1〜6 の登録の整合・shellcheck）、`mise run install` でインストール確認
 
+hook だけのプラグイン（スキルを持たないもの。例: `git-guard`）は、1・2・6 の代わりに `hooks/hooks.json` と、プラグインの `README.md` を置く。README.md のスキル一覧からは、その `README.md` へリンクする。
+
 ## スキル命名規則
 
 - 形式: kebab-case（小文字+ハイフン）

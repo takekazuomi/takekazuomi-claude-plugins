@@ -8,6 +8,7 @@ Claude Code用のスキル集。プロジェクトに導入し、チームで共
 | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | [bash-script-template](./plugins/bash-script-template/skills/bash-script-template/SKILL.md)   | 新規bashスクリプトの作成                 |
 | [git-draft](./plugins/git-draft/skills/git-draft/SKILL.md)                                    | コミット・PR・Issue の下書きを用意し、人がレビューして実行する |
+| [git-guard](./plugins/git-guard/README.md)                                                     | AI が git と GitHub の状態を変えるコマンドを呼ぶのを止める（hook だけのプラグイン。スキルは無い） |
 | [go-project-scaffold](./plugins/go-project-scaffold/skills/go-project-scaffold/SKILL.md)      | 新規Goプロジェクトの初期化               |
 | [mysql-container-setup](./plugins/mysql-container-setup/skills/mysql-container-setup/SKILL.md) | ローカルテスト用MySQLコンテナ追加        |
 | [pr-workflow](./plugins/pr-workflow/skills/pr-workflow/SKILL.md)                              | worktree作成からPR作成までのワークフロー |
@@ -37,7 +38,7 @@ Claude Code用のスキル集。プロジェクトに導入し、チームで共
 
 `mise run install` で全スキルを `~/.claude/skills/` にシンボリックリンク。symlink なのでスキル編集が即反映され、開発時に便利。
 
-リンク先は **実行したディレクトリ**（`mise.toml` のある場所）。worktree で実行すればその worktree を指す。既存のリンクが別の場所を指していれば張り替え、変更があったスキルだけを表示する。symlink 以外の実体が置かれている場合は触らずにエラーとして報告する。
+リンク先は **実行したディレクトリ**（`mise.toml` のある場所）。worktree で実行すればその worktree を指す。hook だけのプラグイン（git-guard）は対象外で、方法Aで導入する。既存のリンクが別の場所を指していれば張り替え、変更があったスキルだけを表示する。symlink 以外の実体が置かれている場合は触らずにエラーとして報告する。
 
 ```bash
 ghq get github.com/takekazuomi/takekazuomi-claude-plugins
@@ -56,7 +57,7 @@ mise run install
 | `mise run lint-fix`  | Markdown の lint と自動修正（markdownlint） |
 | `mise run lint:text` | 日本語文書の textlint 検査（writing-style の formal 設定。引数でファイルを絞れる） |
 | `mise run setup:node` | textlint を npm で導入（`lint:text` が自動で実行。Windows では導入しない） |
-| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck・writing-style の `lint.sh` と git-draft の `run-draft.sh` の回帰テスト）。Claude Code の CLI が必要 |
+| `mise run test:static` | 静的検査（`claude plugin validate --strict`・スキル登録の整合・shellcheck・writing-style の `lint.sh` と git-draft の `run-draft.sh`、git-guard の hook の回帰テスト）。Claude Code の CLI が必要 |
 | `mise tasks`         | タスク一覧を表示                   |
 
 注意点:
@@ -100,6 +101,11 @@ takekazuomi-claude-plugins/
 │   │   │   ├── SKILL.md
 │   │   │   └── scripts/                # run-draft.sh（下書きを1件ずつレビューして実行）
 │   │   └── tests/                      # run-draft.sh の回帰テスト（test:static）
+│   ├── git-guard/                      # hook だけのプラグイン（スキルは無い）
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── README.md
+│   │   ├── hooks/                      # PreToolUse で git と gh の書き込みを止める
+│   │   └── tests/                      # 止める例と止めない例（test:static）
 │   ├── go-project-scaffold/
 │   │   ├── .claude-plugin/plugin.json
 │   │   └── skills/go-project-scaffold/SKILL.md

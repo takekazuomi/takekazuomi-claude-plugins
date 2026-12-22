@@ -1,0 +1,6 @@
+cat > tmp/x.md <<'EOF'
+git commit -m x
+$(git push)
+it's
+EOF
+ls
